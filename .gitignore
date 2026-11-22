@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# Environment Variables (Security)
+.env
+*.env
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+
+# Docker / K8s secrets (to be added later)
+*secret*.yaml
+
+# Minikube local state
+minikube/
+minikube
