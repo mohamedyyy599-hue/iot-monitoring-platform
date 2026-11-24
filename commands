@@ -1,0 +1,6 @@
+docker ps -a
+docker start cass-dev
+docker exec -it cass-dev cqlsh
+uvicorn main:app --reload --port 8000
+docker build -t iot-simulator:v1 ./simulator
+docker run --rm --network host -e BACKEND_URL=http://localhost:8000 iot-simulator:v1
