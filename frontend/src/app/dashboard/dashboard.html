@@ -1,0 +1,16 @@
+<div class="dashboard-container">
+  <h1>IoT Montoring Dashboard</h1>
+  <div class="sensor-grid">
+    @for (sensor of sensors; track sensor.sensor_id){
+      <div class="sensor-card">
+        <h3>{{ sensor.sensor_id }}</h3>
+        <p>Temp: {{ sensor.temperature | number:'1.1-1' }} °C</p>
+        <p>Humidity: {{ sensor.humidity | number:'1.1-1' }} %</p>
+
+      </div>
+    }
+  </div>
+  <div class="chart-container">
+    <canvas id="myChart"></canvas>
+  </div>
+</div>

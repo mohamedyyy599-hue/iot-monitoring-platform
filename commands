@@ -4,3 +4,8 @@ docker exec -it cass-dev cqlsh
 uvicorn main:app --reload --port 8000
 docker build -t iot-simulator:v1 ./simulator
 docker run --rm --network host -e BACKEND_URL=http://localhost:8000 iot-simulator:v1
+ng new frontend --routing --style=css --skip-git
+ng serve
+ng serve --poll 2000
+docker compose up -d
+ docker compose up -d --build frontend

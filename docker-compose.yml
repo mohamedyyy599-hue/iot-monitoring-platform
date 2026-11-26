@@ -1,0 +1,67 @@
+services:
+  cassandra:
+    image: cassandra:4.1
+    ports: 
+      - "9042:9042"
+    volumes:
+      - cassandra-data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD-SHELL", "nodetool status | grep -q '^UN'"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 90s
+    networks: 
+      - iot-network
+
+  cassandra-init:
+    image: cassandra:4.1
+    depends_on:
+      cassandra:
+        condition: service_healthy
+    volumes:
+      - ./database/init.cql:/init.cql:ro
+    entrypoint: ["/bin/bash", "-c"]
+    command: ["sleep 60 && cqlsh cassandra 9042 -f /init.cql"]
+    networks: 
+      - iot-network
+    restart: "no"
+
+  backend:
+    build: ./backend
+    image: iot-backend:v1
+    environment:
+      - CASSANDRA_HOST=cassandra
+      - KEYSPACE=iot
+    depends_on:
+      cassandra-init:
+        condition: service_completed_successfully
+    networks: 
+      - iot-network
+
+  simulator:
+    build: ./simulator
+    image: iot-simulator:v1
+    environment:
+      - BACKEND_URL=http://backend:8000
+    depends_on:
+      - backend
+    networks: 
+      - iot-network
+
+  frontend:
+    build: ./frontend
+    image: iot-frontend:v1
+    ports:
+      - "8082:80"
+    depends_on:
+      - backend
+    networks: 
+      - iot-network
+
+volumes:
+  cassandra-data:
+
+networks:
+  iot-network:
+    driver: bridge

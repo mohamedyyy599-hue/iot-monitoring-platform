@@ -7,7 +7,7 @@ import db, config
 app = FastAPI(title="IoT app")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:4200"],
+    allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"]
     )
