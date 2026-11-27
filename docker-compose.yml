@@ -22,7 +22,7 @@ services:
     volumes:
       - ./database/init.cql:/init.cql:ro
     entrypoint: ["/bin/bash", "-c"]
-    command: ["sleep 60 && cqlsh cassandra 9042 -f /init.cql"]
+    command: ["sleep 5 && cqlsh cassandra 9042 -f /init.cql"]
     networks: 
       - iot-network
     restart: "no"
