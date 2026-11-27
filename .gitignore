@@ -15,7 +15,11 @@ env/
 .DS_Store
 
 # Docker / K8s secrets (to be added later)
+# Ignore actual Kubernetes secrets
 *secret*.yaml
+
+# Allow the example template
+!k8s/secret-example.yaml
 
 # Minikube local state
 minikube/
