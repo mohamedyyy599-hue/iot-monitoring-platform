@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: iot-project
+data:
+  CASSANDRA_HOST: "cassandra-service"
+  KEYSPACE: "iot"
+  INTERNAL_SEC: "5"
+  
+  

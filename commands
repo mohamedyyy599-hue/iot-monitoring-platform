@@ -7,5 +7,44 @@ docker run --rm --network host -e BACKEND_URL=http://localhost:8000 iot-simulato
 ng new frontend --routing --style=css --skip-git
 ng serve
 ng serve --poll 2000
+
+docker build -t frontend:latest -f frontend/Dockerfile ./frontend
 docker compose up -d
- docker compose up -d --build frontend
+docker compose up -d --build frontend
+
+
+minikube start --driver=docker --cpus=4 --memory=6144
+minikube addons enable metrics-server
+
+minikube image load iot-backend:v1
+minikube image load iot-frontend:v1
+minikube image load iot-simulator:v1
+
+
+kubectl apply -f k8s/namespace.yaml
+kubectl apply -f k8s/configmap.yaml
+kubectl apply -f k8s/secret.yaml
+
+kubectl apply -f k8s/cassandra-service.yaml
+kubectl apply -f k8s/cassandra-statefulset.yaml
+
+kubectl delete pod cassandra-0 -n iot-project
+kubectl get pods -n iot-project -w
+
+kubectl rollout restart deployment/frontend -n iot-project
+kubectl create configmap db-init-script --from-file=database/init.cql -n iot-project
+kubectl apply -f k8s/cassandra-init-job.yaml
+kubectl get jobs -n iot-project -w
+
+
+kubectl apply -f k8s/backend-deployment.yaml
+kubectl apply -f k8s/backend-service.yaml
+
+
+kubectl apply -f k8s/simulator-deployment.yaml
+kubectl apply -f k8s/frontend-deployment.yaml
+kubectl apply -f k8s/frontend-service.yaml
+
+kubectl get pods -n iot-project -w
+
+minikube service frontend-service -n iot-project

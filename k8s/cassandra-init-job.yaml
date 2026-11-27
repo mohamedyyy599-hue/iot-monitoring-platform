@@ -1,0 +1,20 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cassandra-init
+  namespace: iot-project
+spec:
+  template:
+    spec:
+      containers:
+      - name: init
+        image: cassandra:4.1
+        command: ["/bin/sh", "-c", "sleep 15 && cqlsh cassandra-service -f /scripts/init.cql"]
+        volumeMounts:
+        - name: init-script
+          mountPath: /scripts
+      volumes:
+      - name: init-script
+        configMap:
+          name: db-init-script
+      restartPolicy: Never

@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: iot-project
+  labels:
+    app: backend
+spec:
+  replicas: 2 # We want 2 pods for high availability
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+      - name: backend
+        image: iot-backend:v1
+        imagePullPolicy: IfNotPresent # Crucial! Otherwise K8s tries to look for this image on Docker Hub and fails
+        ports:
+        - containerPort: 8000
+        envFrom: # This injects all the variables from your ConfigMap
+        - configMapRef:
+            name: app-config
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
+        readinessProbe: # Checks if the API is ready to accept traffic
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe: # Checks if the API is still alive and not deadlocked
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 15
+          periodSeconds: 20
